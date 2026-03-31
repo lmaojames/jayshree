@@ -23,12 +23,18 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
+  html, body {
+    height: 100%;
+  }
+
   body {
     background: var(--bg);
     color: var(--text);
     font-family: 'Barlow', sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
   /* ── Scanline overlay ───────────────────────────────── */
@@ -108,13 +114,37 @@
     display: grid;
     grid-template-columns: 280px 1fr;
     gap: 14px;
-    padding: 14px;
-    max-width: 1100px;
-    margin: 0 auto;
+    padding: 14px 14px 28px 14px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Make both columns stretch to fill height */
+  main > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Make right column's last card (sparkline) grow */
+  main > div:last-child > .card:last-child {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  main > div:last-child > .card:last-child > div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
 
   @media (max-width: 700px) {
-    main { grid-template-columns: 1fr; }
+    main {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
   }
 
   /* ── Cards ──────────────────────────────────────────── */
@@ -264,9 +294,11 @@
   /* ── Sparkline canvas ───────────────────────────────── */
   #sparkCanvas {
     width: 100%;
-    height: 100px;
+    height: 100%;
+    min-height: 120px;
     display: block;
     background: var(--gauge);
+    flex: 1;
   }
 
   /* ── Status bar ─────────────────────────────────────── */
@@ -280,6 +312,8 @@
     font-size: 10px;
     color: var(--dim);
     z-index: 100;
+    height: 24px;
+    box-sizing: border-box;
   }
 
   /* ── Pulse animation ────────────────────────────────── */
@@ -609,7 +643,7 @@ function resetDrive() {
 function drawSparklines() {
   const canvas = document.getElementById('sparkCanvas');
   const W = canvas.offsetWidth;
-  const H = 100;
+  const H = canvas.offsetHeight || 150;
   canvas.width  = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
